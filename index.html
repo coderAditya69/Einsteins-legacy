@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Einstein's Legacy</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <main class="layout">
+        <section class="hero-panel">
+          <div class="hero-copy">
+            <p class="eyebrow">Interactive General Relativity Sandbox</p>
+            <h1>Einstein's Legacy</h1>
+            <p class="lede">
+              Place stars and black holes onto a spacetime fabric, then launch
+              particles and light beams to watch curvature, lensing, and
+              near-horizon dynamics emerge in real time.
+            </p>
+          </div>
+
+          <div class="scene-shell">
+            <div id="renderer" aria-label="Spacetime visualization canvas"></div>
+            <div class="scene-hud">
+              <div class="hud-chip">
+                <span class="hud-label">Masses</span>
+                <strong id="mass-count">0</strong>
+              </div>
+              <div class="hud-chip">
+                <span class="hud-label">Bodies</span>
+                <strong id="body-count">0</strong>
+              </div>
+              <div class="hud-chip">
+                <span class="hud-label">Curvature</span>
+                <strong id="curvature-peak">0.00</strong>
+              </div>
+              <div class="hud-chip">
+                <span class="hud-label">Mode</span>
+                <strong id="mode-readout">Relativistic</strong>
+              </div>
+            </div>
+            <div id="hover-readout" class="hover-readout">
+              Move across the mesh to inspect local curvature.
+            </div>
+          </div>
+        </section>
+
+        <aside class="control-panel">
+          <section class="panel-section">
+            <h2>Placement</h2>
+            <p id="placement-hint" class="panel-note">
+              Click the spacetime fabric to place a mass.
+            </p>
+
+            <label class="control">
+              <span>Mass magnitude</span>
+              <div class="control-inline">
+                <input
+                  id="mass-slider"
+                  type="range"
+                  min="12"
+                  max="120"
+                  step="1"
+                  value="42"
+                />
+                <output id="mass-value">42</output>
+              </div>
+            </label>
+
+            <label class="control">
+              <span>Maximum masses</span>
+              <div class="control-inline">
+                <input
+                  id="max-masses"
+                  type="range"
+                  min="1"
+                  max="10"
+                  step="1"
+                  value="6"
+                />
+                <output id="max-masses-value">6</output>
+              </div>
+            </label>
+
+            <div class="celestial-picker">
+              <button id="body-picker-button" class="ghost-button picker-button" type="button">
+                Add celestial body: Star
+              </button>
+              <div id="body-picker-menu" class="picker-menu" hidden>
+                <button class="picker-option" type="button" data-body="Planet" data-mass="18" data-black-hole="false">
+                  Planet
+                </button>
+                <button class="picker-option" type="button" data-body="Star" data-mass="42" data-black-hole="false">
+                  Star
+                </button>
+                <button class="picker-option" type="button" data-body="White Dwarf" data-mass="28" data-black-hole="false">
+                  White Dwarf
+                </button>
+                <button class="picker-option" type="button" data-body="Neutron Star" data-mass="76" data-black-hole="false">
+                  Neutron Star
+                </button>
+                <button class="picker-option" type="button" data-body="Black Hole" data-mass="95" data-black-hole="true">
+                  Black Hole
+                </button>
+              </div>
+            </div>
+
+            <label class="control">
+              <span>Simulation speed</span>
+              <div class="control-inline">
+                <input
+                  id="speed-slider"
+                  type="range"
+                  min="0.25"
+                  max="2.5"
+                  step="0.05"
+                  value="1"
+                />
+                <output id="speed-value">1.00x</output>
+              </div>
+            </label>
+          </section>
+
+          <section class="panel-section">
+            <h2>Physics</h2>
+
+            <label class="control">
+              <span>Simulation model</span>
+              <select id="physics-mode">
+                <option value="relativistic">Relativistic</option>
+                <option value="newtonian">Newtonian</option>
+                <option value="compare">Compare both</option>
+              </select>
+            </label>
+
+            <label class="toggle">
+              <input id="heatmap-toggle" type="checkbox" checked />
+              <span>Curvature heatmap</span>
+            </label>
+
+            <label class="toggle">
+              <input id="vectors-toggle" type="checkbox" checked />
+              <span>Particle velocity vectors</span>
+            </label>
+
+            <label class="toggle">
+              <input id="rings-toggle" type="checkbox" checked />
+              <span>Lensing rings</span>
+            </label>
+          </section>
+
+          <section class="panel-section">
+            <h2>Emitters</h2>
+
+            <label class="control">
+              <span>Emitter X</span>
+              <div class="control-inline">
+                <input
+                  id="emitter-x"
+                  type="range"
+                  min="-16"
+                  max="16"
+                  step="0.1"
+                  value="-12"
+                />
+                <output id="emitter-x-value">-12.0</output>
+              </div>
+            </label>
+
+            <label class="control">
+              <span>Emitter Y</span>
+              <div class="control-inline">
+                <input
+                  id="emitter-y"
+                  type="range"
+                  min="-16"
+                  max="16"
+                  step="0.1"
+                  value="0"
+                />
+                <output id="emitter-y-value">0.0</output>
+              </div>
+            </label>
+
+            <label class="control">
+              <span>Initial light direction</span>
+              <div class="control-inline">
+                <input
+                  id="emitter-angle"
+                  type="range"
+                  min="-180"
+                  max="180"
+                  step="1"
+                  value="0"
+                />
+                <output id="emitter-angle-value">0 deg</output>
+              </div>
+            </label>
+
+            <label class="control">
+              <span>Probe launch speed</span>
+              <div class="control-inline">
+                <input
+                  id="particle-speed"
+                  type="range"
+                  min="1"
+                  max="9"
+                  step="0.1"
+                  value="4.3"
+                />
+                <output id="particle-speed-value">4.3</output>
+              </div>
+            </label>
+
+            <label class="control">
+              <span>Photon burst count</span>
+              <div class="control-inline">
+                <input
+                  id="photon-burst"
+                  type="range"
+                  min="1"
+                  max="5"
+                  step="1"
+                  value="3"
+                />
+                <output id="photon-burst-value">3</output>
+              </div>
+            </label>
+
+            <div class="button-grid">
+              <button id="emit-light" class="primary-button">Emit light beam</button>
+              <button id="launch-probe" class="secondary-button">
+                Launch particle
+              </button>
+              <button id="launch-orbiter" class="secondary-button">
+                Launch orbiter
+              </button>
+              <button id="reset-sim" class="ghost-button">Reset spacetime</button>
+            </div>
+          </section>
+
+          <section class="panel-section legend-panel">
+            <h2>Legend</h2>
+            <p class="panel-note">
+              Cyan-to-gold mesh colors show curvature strength. Gold spheres are
+              masses, black wells mark event horizons, amber lines trace
+              particles, and cyan arcs trace photons. Compare mode launches both
+              Newtonian and relativistic paths together.
+            </p>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script defer src="./spacetime-physics.js"></script>
+    <script defer src="./renders.js"></script>
+    <script defer src="./controls.js"></script>
+  </body>
+</html>
